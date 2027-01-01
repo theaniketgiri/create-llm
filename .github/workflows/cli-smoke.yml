@@ -42,3 +42,49 @@ jobs:
           python tokenizer/train.py --data data/raw/
           python data/prepare.py
           OMP_NUM_THREADS=2 python training/train.py --device cpu --max-steps 2 </dev/null
+      - name: Validate packed CLI template and tokenizer combinations
+        working-directory: ${{ runner.temp }}/user-test
+        run: |
+          for template in nano tiny small base custom; do
+            for tokenizer in bpe wordpiece unigram; do
+              project="matrix-$template-$tokenizer"
+              ./node_modules/.bin/create-llm "$project" --template "$template" --tokenizer "$tokenizer" --yes --skip-install
+              python -m compileall -q "$project"
+            done
+          done
+      - name: Train and resume on public domain text
+        working-directory: ${{ runner.temp }}/user-test/my-first-llm
+        env:
+          OMP_NUM_THREADS: '2'
+          MKL_NUM_THREADS: '2'
+        run: |
+          rm data/raw/smoke.txt
+          curl --fail --location --retry 3 https://www.gutenberg.org/files/100/100-0.txt -o data/raw/shakespeare.txt
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('data/raw/shakespeare.txt')
+          text = p.read_text(encoding='utf-8-sig')
+          assert len(text) > 100000
+          p.write_text(text[:100000], encoding='utf-8')
+          PY
+          python tokenizer/train.py --data data/raw/
+          python data/prepare.py
+          python training/train.py --device cpu --max-steps 2 </dev/null
+          test -s checkpoints/checkpoint-final.pt
+          cp checkpoints/checkpoint-final.pt checkpoints/resume-test.pt
+          python training/train.py --device cpu --max-steps 4 --resume checkpoints/resume-test.pt </dev/null
+          python - <<'PY'
+          import torch
+          before = torch.load('checkpoints/resume-test.pt', map_location='cpu', weights_only=False)
+          after = torch.load('checkpoints/checkpoint-final.pt', map_location='cpu', weights_only=False)
+          assert before['step'] == 2, before['step']
+          assert after['step'] == 4, after['step']
+          PY
+          python evaluation/evaluate.py --checkpoint checkpoints/checkpoint-final.pt --device cpu --output results.json
+          python - <<'PY'
+          import json, math
+          result = json.load(open('results.json'))
+          print(result)
+          PY
+          python evaluation/generate.py --checkpoint checkpoints/checkpoint-final.pt --device cpu --prompt "To be" --max-length 8 --top-k 10
+          printf 'Hello\nexit\n' | python chat.py --checkpoint checkpoints/checkpoint-final.pt --device cpu --max-length 8 --top-k 10
