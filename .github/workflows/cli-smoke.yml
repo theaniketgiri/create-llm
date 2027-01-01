@@ -15,15 +15,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Resolve existing lockfile mismatch
-        run: |
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          git diff --stat -- package-lock.json
-      - name: Save resolved lockfile for review
-        uses: actions/upload-artifact@v4
-        with:
-          name: resolved-package-lock
-          path: package-lock.json
       - run: npm ci
       - run: npm test
       - uses: actions/setup-python@v5

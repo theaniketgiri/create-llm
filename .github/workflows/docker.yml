@@ -8,6 +8,7 @@ on:
       - 'docker-compose.yml'
       - 'src/**'
       - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/docker.yml'
   pull_request:
     branches: [ main ]
@@ -16,6 +17,7 @@ on:
       - 'docker-compose.yml'
       - 'src/**'
       - 'package.json'
+      - 'package-lock.json'
   schedule:
     # Run tests weekly to catch dependency issues
     - cron: '0 6 * * 1'
