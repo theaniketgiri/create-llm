@@ -9,7 +9,7 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsc --watch",
-    "test": "node dist/index.js test-project --template nano",
+    "test": "npm run build && node --test tests/cli.test.cjs",
     "prepublishOnly": "npm run build"
   },
   "keywords": [
@@ -19,7 +19,6 @@
     "deep-learning",
     "pytorch",
     "gpt",
-
     "transformer",
     "training",
     "cli",
