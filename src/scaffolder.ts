@@ -386,6 +386,7 @@ def load_data(config: ConfigLoader, device: str):
             val_dataset,
             batch_size=training_config.get('batch_size', 32),
             shuffle=False,
+            drop_last=False,
             num_workers=0,
             pin_memory=(device == 'cuda')
         )
@@ -724,6 +725,8 @@ class Evaluator:
         elapsed = time.time() - start_time
         
         # Calculate metrics
+        if num_batches == 0:
+            raise ValueError('Evaluation dataset is empty. Prepare more validation text before evaluating.')
         avg_loss = total_loss / num_batches
         perplexity = torch.exp(torch.tensor(avg_loss)).item()
         tokens_per_sec = total_tokens / elapsed
@@ -2826,7 +2829,7 @@ class ModelComparator:
         
         # Create validation dataloader
         val_dataset = LLMDataset(str(self.val_data_path), max_length=512)
-        val_loader = create_dataloader(val_dataset, batch_size=8, shuffle=False)
+        val_loader = create_dataloader(val_dataset, batch_size=8, shuffle=False, drop_last=False)
         
         total_loss = 0.0
         total_tokens = 0
