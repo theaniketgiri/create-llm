@@ -179,8 +179,8 @@ export class ScaffolderEngine {
         this.createFile('training/trainer.py', PythonTrainerTemplates.getTrainer());
 
         // Create placeholder Python files
-        this.createFile('data/prepare.py', this.getDataPrepareTemplate());
-        this.createFile('tokenizer/train.py', this.getTokenizerTrainTemplate());
+        this.createFile('data/prepare.py', this.getDataPrepareTemplate(template));
+        this.createFile('tokenizer/train.py', this.getTokenizerTrainTemplate(config, template));
         this.createFile('training/train.py', this.getTrainingScriptTemplate());
         this.createFile('evaluation/evaluate.py', this.getEvaluationScriptTemplate());
         this.createFile('evaluation/generate.py', this.getGenerationScriptTemplate());
@@ -226,14 +226,26 @@ export class ScaffolderEngine {
 
     // Template getters
 
-    private getDataPrepareTemplate(): string {
+    private getDataPrepareTemplate(template: Template): string {
         const { PythonDataTemplates } = require('./python-tokenizer-templates');
-        return PythonDataTemplates.getDataPrepareScript();
+        return PythonDataTemplates.getDataPrepareScript()
+            .replace('default=512,', 'default=' + template.config.data.max_length + ',')
+            .replace('default: 512', 'default: ' + template.config.data.max_length)
+            .replace('default=256,', 'default=' + template.config.data.stride + ',')
+            .replace('default: 256', 'default: ' + template.config.data.stride)
+            .replace('default=0.1,', 'default=' + template.config.data.val_split + ',')
+            .replace('default: 0.1', 'default: ' + template.config.data.val_split);
     }
 
-    private getTokenizerTrainTemplate(): string {
+    private getTokenizerTrainTemplate(config: ProjectConfig, template: Template): string {
         const { PythonTokenizerTemplates } = require('./python-tokenizer-templates');
-        return PythonTokenizerTemplates.getTokenizerTrainScript();
+        return PythonTokenizerTemplates.getTokenizerTrainScript()
+            .replace("default='bpe',", "default='" + config.tokenizer + "',")
+            .replace('default: bpe', 'default: ' + config.tokenizer)
+            .replace('default=32000,', 'default=' + template.config.tokenizer.vocab_size + ',')
+            .replace('default: 32000', 'default: ' + template.config.tokenizer.vocab_size)
+            .replace('default=2,', 'default=' + template.config.tokenizer.min_frequency + ',')
+            .replace('default: 2)', 'default: ' + template.config.tokenizer.min_frequency + ')');
     }
 
     private getTrainingScriptTemplate(): string {
@@ -356,6 +368,9 @@ def load_data(config: ConfigLoader, device: str):
             max_length=data_config.get('max_length', 512)
         )
     
+    if len(train_dataset) == 0:
+        raise ValueError('Training dataset is empty. Add more text and run data/prepare.py again.')
+
     # Create data loaders
     train_loader = create_dataloader(
         train_dataset,
@@ -371,6 +386,7 @@ def load_data(config: ConfigLoader, device: str):
             val_dataset,
             batch_size=training_config.get('batch_size', 32),
             shuffle=False,
+            drop_last=False,
             num_workers=0,
             pin_memory=(device == 'cuda')
         )
@@ -516,6 +532,10 @@ def main():
         
         print("\\nTraining completed successfully!")
         
+        # Do not block batch jobs or CI on an interactive menu.
+        if not sys.stdin.isatty():
+            return
+
         # Post-training menu
         while True:
             choice = show_post_training_menu()
@@ -705,6 +725,8 @@ class Evaluator:
         elapsed = time.time() - start_time
         
         # Calculate metrics
+        if num_batches == 0:
+            raise ValueError('Evaluation dataset is empty. Prepare more validation text before evaluating.')
         avg_loss = total_loss / num_batches
         perplexity = torch.exp(torch.tensor(avg_loss)).item()
         tokens_per_sec = total_tokens / elapsed
@@ -835,6 +857,7 @@ def main():
             dataset,
             batch_size=args.batch_size,
             shuffle=False,
+            drop_last=False,
             num_workers=0,
             pin_memory=(device == 'cuda'),
             max_length=max_length
@@ -2807,7 +2830,7 @@ class ModelComparator:
         
         # Create validation dataloader
         val_dataset = LLMDataset(str(self.val_data_path), max_length=512)
-        val_loader = create_dataloader(val_dataset, batch_size=8, shuffle=False)
+        val_loader = create_dataloader(val_dataset, batch_size=8, shuffle=False, drop_last=False)
         
         total_loss = 0.0
         total_tokens = 0
@@ -3490,7 +3513,11 @@ Created with [create-llm](https://github.com/theaniketgiri/create-llm) ✨
 ### Step 1: Install Dependencies
 
 \`\`\`bash
-pip install -r requirements.txt
+python -m venv .venv
+# macOS/Linux:
+source .venv/bin/activate
+# Windows PowerShell: .venv\\Scripts\\Activate.ps1
+python -m pip install -r requirements.txt
 \`\`\`
 
 ### Step 2: Add Your Training Data

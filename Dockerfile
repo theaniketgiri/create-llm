@@ -11,8 +11,7 @@ COPY package*.json ./
 COPY tsconfig.json ./
 
 # Install all dependencies for build
-RUN npm install
-RUN npm install -g typescript
+RUN npm ci
 COPY src/ ./src/
 COPY templates/ ./templates/
 RUN npm run build
@@ -48,18 +47,18 @@ RUN ln -s /usr/local/lib/create-llm/dist/index.js /usr/local/bin/create-llm && \
 
 # Install common Python dependencies that most projects will need
 RUN pip install --no-cache-dir \
-    torch>=2.0.0 \
-    transformers>=4.30.0 \
-    tokenizers>=0.13.0 \
-    tqdm>=4.65.0 \
-    numpy>=1.24.0 \
-    tabulate>=0.9.0 \
-    datasets>=2.14.0 \
-    tensorboard>=2.13.0 \
-    matplotlib>=3.7.0 \
-    gradio>=4.0.0 \
-    pytest>=7.4.0 \
-    pytest-cov>=4.1.0
+    'torch>=2.0.0' \
+    'transformers>=4.30.0' \
+    'tokenizers>=0.13.0' \
+    'tqdm>=4.65.0' \
+    'numpy>=1.24.0' \
+    'tabulate>=0.9.0' \
+    'datasets>=2.14.0' \
+    'tensorboard>=2.13.0' \
+    'matplotlib>=3.7.0' \
+    'gradio>=4.0.0' \
+    'pytest>=7.4.0' \
+    'pytest-cov>=4.1.0'
 
 # Set environment variables
 ENV PYTHONPATH=/workspace

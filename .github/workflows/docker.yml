@@ -7,7 +7,9 @@ on:
       - 'Dockerfile*'
       - 'docker-compose.yml'
       - 'src/**'
+      - 'templates/**'
       - 'package.json'
+      - 'package-lock.json'
       - '.github/workflows/docker.yml'
   pull_request:
     branches: [ main ]
@@ -15,7 +17,10 @@ on:
       - 'Dockerfile*'
       - 'docker-compose.yml'
       - 'src/**'
+      - 'templates/**'
       - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/docker.yml'
   schedule:
     # Run tests weekly to catch dependency issues
     - cron: '0 6 * * 1'
@@ -32,6 +37,7 @@ jobs:
       packages: write
 
     strategy:
+      fail-fast: false
       matrix:
         image-type: [all-in-one, cli, training]
         include:
@@ -167,10 +173,10 @@ jobs:
         sys.path.append('/workspace')
         
         try:
-            from training.trainer import LLMTrainer
-            print('✅ LLMTrainer imported successfully')
+            from training.trainer import Trainer
+            print('✅ Trainer imported successfully')
         except ImportError as e:
-            print(f'❌ LLMTrainer import failed: {e}')
+            print(f'❌ Trainer import failed: {e}')
             sys.exit(1)
         
         try:
@@ -181,10 +187,10 @@ jobs:
             sys.exit(1)
         
         try:
-            from data.dataset import TextDataset
-            print('✅ TextDataset imported successfully')
+            from data.dataset import LLMDataset
+            print('✅ LLMDataset imported successfully')
         except ImportError as e:
-            print(f'❌ TextDataset import failed: {e}')
+            print(f'❌ LLMDataset import failed: {e}')
             sys.exit(1)
         
         print('✅ All training modules imported successfully')
@@ -192,32 +198,7 @@ jobs:
 
     - name: Test resource usage
       run: |
-        echo "Testing container resource usage..."
-        docker run --rm test-image:${{ matrix.image-type }} python -c "
-        import psutil
-        import sys
-        
-        # Memory usage
-        memory = psutil.virtual_memory()
-        print(f'Available memory: {memory.available / 1e9:.1f} GB')
-        
-        # CPU info
-        print(f'CPU count: {psutil.cpu_count()}')
-        
-        # Disk usage
-        disk = psutil.disk_usage('/')
-        print(f'Available disk: {disk.free / 1e9:.1f} GB')
-        
-        # Check if running in container
-        try:
-            with open('/proc/1/cgroup', 'r') as f:
-                if 'docker' in f.read():
-                    print('✅ Running in Docker container')
-                else:
-                    print('⚠️  Not detected as Docker container')
-        except:
-            print('⚠️  Could not determine container status')
-        "
+        docker run --rm --entrypoint sh test-image:${{ matrix.image-type }} -c 'df -h /; test -r /proc/meminfo && head -n 3 /proc/meminfo'
 
     - name: Build and push Docker image
       if: github.event_name != 'pull_request'

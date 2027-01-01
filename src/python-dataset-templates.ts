@@ -222,7 +222,8 @@ def create_dataloader(
     shuffle: bool = True,
     num_workers: int = 0,
     pin_memory: bool = True,
-    max_length: int = None
+    max_length: int = None,
+    drop_last: bool = True
 ):
     """
     Create DataLoader with optimal settings
@@ -265,7 +266,7 @@ def create_dataloader(
         shuffle=shuffle,
         num_workers=num_workers,
         pin_memory=pin_memory and torch.cuda.is_available(),
-        drop_last=True,  # Drop incomplete batches
+        drop_last=drop_last,
         collate_fn=collate_fn if max_length is not None else None
     )
 

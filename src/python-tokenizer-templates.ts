@@ -210,6 +210,9 @@ Examples:
         examples = preprocessor.create_examples(text)
         print(f"Created {len(examples):,} examples")
         
+        if not examples:
+            raise ValueError('Not enough tokens for a training sequence. Add more text or reduce --max-length.')
+
         # Split train/val
         if args.val_split > 0:
             print(f"\\nSplitting data (val_split={args.val_split})...")
@@ -231,6 +234,8 @@ Examples:
                 val_examples,
                 f"{args.output_dir}/val.pt"
             )
+        else:
+            Path(args.output_dir, 'val.pt').unlink(missing_ok=True)
         
         # Display statistics
         preprocessor.display_statistics(train_examples, val_examples)

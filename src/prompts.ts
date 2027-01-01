@@ -72,7 +72,7 @@ export class CLIPrompts {
         name: 'template',
         message: 'Select a template:',
         choices,
-        default: defaultTemplate || 'small',
+        default: defaultTemplate || 'nano',
         pageSize: 10
       }
     ]);
@@ -182,8 +182,19 @@ export class CLIPrompts {
     initialProjectName?: string,
     initialTemplate?: TemplateName,
     initialTokenizer?: string,
-    skipInstall?: boolean
+    skipInstall?: boolean,
+    yes: boolean = false
   ): Promise<ProjectConfig | null> {
+    if (yes) {
+      return {
+        projectName: initialProjectName || 'my-llm',
+        template: initialTemplate || 'nano',
+        tokenizer: (initialTokenizer || 'bpe') as ProjectConfig['tokenizer'],
+        plugins: [],
+        skipInstall: true
+      };
+    }
+
     // Project name
     const projectName = initialProjectName || await this.promptProjectName();
 

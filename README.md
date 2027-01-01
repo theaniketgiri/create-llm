@@ -23,7 +23,12 @@ Create production-ready LLM training projects in seconds. Similar to create-next
 ```bash
 npx create-llm my-awesome-llm
 cd my-awesome-llm
-pip install -r requirements.txt
+python -m venv .venv
+source .venv/bin/activate # Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+# Add sufficient text to data/raw/ before training.
+python tokenizer/train.py --data data/raw/
+python data/prepare.py
 python training/train.py
 ```
 
@@ -261,7 +266,11 @@ cd my-llm
 ### 2. Install Dependencies
 
 ```bash
-pip install -r requirements.txt
+python -m venv .venv
+# macOS/Linux:
+source .venv/bin/activate
+# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
 ### 3. Add Your Data
@@ -441,7 +450,7 @@ npx create-llm [project-name] [options]
 |--------|-------------|---------|
 | `--template <name>` | Template to use (nano, tiny, small, base, custom) | Interactive |
 | `--tokenizer <type>` | Tokenizer type (bpe, wordpiece, unigram) | Interactive |
-| `--skip-install` | Skip npm/pip installation | false |
+| `--skip-install` | Compatibility flag; install Python dependencies manually | false |
 | `-y, --yes` | Skip all prompts, use defaults | false |
 | `-h, --help` | Show help | - |
 | `-v, --version` | Show version | - |

@@ -1,6 +1,6 @@
 ---
 title: 'Quickstart'
-description: 'Train your first LLM in under 5 minutes'
+description: 'Scaffold and train your first language model'
 ---
 
 ## Prerequisites
@@ -52,7 +52,11 @@ description: 'Train your first LLM in under 5 minutes'
   <Step title="Install Dependencies">
     Install Python dependencies:
     ```bash
-    pip install -r requirements.txt
+    python -m venv .venv
+    # macOS/Linux:
+    source .venv/bin/activate
+    # Windows PowerShell: .venv\Scripts\Activate.ps1
+    python -m pip install -r requirements.txt
     ```
     <Tip>Use a virtual environment to keep dependencies isolated</Tip>
   </Step>
@@ -89,7 +93,7 @@ description: 'Train your first LLM in under 5 minutes'
     ```bash
     python training/train.py
     ```
-    <Info>NANO template trains in 1-2 minutes on any CPU!</Info>
+    <Info>Training time depends on CPU speed, dataset size, and the number of steps.</Info>
   </Step>
 
   <Step title="Chat with Your Model">

@@ -9,7 +9,7 @@ case "$1" in
   chat)
     # Run the chat interface
     if [ -f "chat.py" ]; then
-      exec python chat.py
+      exec python chat.py "${@:2}"
     else
       echo "No chat.py found in workspace"
       exit 1
@@ -17,12 +17,15 @@ case "$1" in
     ;;
   train)
     # Run training
-    if [ -f "train.py" ]; then
-      exec python train.py "${@:2}"
+    if [ -f "training/train.py" ]; then
+      exec python training/train.py "${@:2}"
     else
-      echo "No train.py found in workspace"
+      echo "No training/train.py found in workspace"
       exit 1
     fi
+    ;;
+  python|python3|bash|sh)
+    exec "$@"
     ;;
   *)
     # Default: run create-llm CLI

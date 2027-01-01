@@ -44,13 +44,16 @@ function displayNextSteps(config: ProjectConfig, template: Template): void {
   console.log(chalk.cyan(`     cd ${projectName}`));
   
   console.log(chalk.white('\n  2️⃣  Install dependencies:'));
-  console.log(chalk.cyan('     pip install -r requirements.txt'));
+  console.log(chalk.cyan('     python -m venv .venv'));
+  console.log(chalk.cyan('     source .venv/bin/activate  # Windows PowerShell: .venv\\Scripts\\Activate.ps1'));
+  console.log(chalk.cyan('     python -m pip install -r requirements.txt'));
   
   console.log(chalk.white('\n  3️⃣  Prepare your data:'));
   console.log(chalk.gray('     • Place your training data in data/raw/'));
-  console.log(chalk.cyan('     python tokenizer/train.py --data data/raw/sample.txt'));
+  console.log(chalk.cyan('     python tokenizer/train.py --data data/raw/'));
   
-  console.log(chalk.white('\n  4️⃣  Start training:'));
+  console.log(chalk.white('\n  4️⃣  Prepare the dataset and start training:'));
+  console.log(chalk.cyan('     python data/prepare.py'));
   console.log(chalk.cyan('     python training/train.py'));
   
   // Template-Specific Tips
@@ -105,7 +108,6 @@ function displayNextSteps(config: ProjectConfig, template: Template): void {
   
   // Advanced Features
   console.log(chalk.cyan.bold('\n⚡ Advanced Features:'));
-  console.log(chalk.white('  • Live Dashboard:    ') + chalk.gray('python training/train.py --dashboard'));
   console.log(chalk.white('  • Resume Training:   ') + chalk.gray('python training/train.py --resume checkpoints/checkpoint-1000.pt'));
   console.log(chalk.white('  • Model Comparison:  ') + chalk.gray('python compare.py model1/ model2/'));
   console.log(chalk.white('  • Custom Config:     ') + chalk.gray('Edit llm.config.js'));
@@ -149,12 +151,12 @@ const prompts = new CLIPrompts(templateManager);
 program
   .name('create-llm')
   .description('CLI tool to scaffold LLM training projects')
-  .version('0.1.0')
+  .version(require('../package.json').version)
   .argument('[project-name]', 'Name of the project to create')
-  .option('-t, --template <template>', 'Template to use (tiny, small, base, custom)')
+  .option('-t, --template <template>', 'Template to use (nano, tiny, small, base, custom)')
   .option('--tokenizer <type>', 'Tokenizer type (bpe, wordpiece, unigram)')
-  .option('--skip-install', 'Skip dependency installation')
-  .option('-y, --yes', 'Skip confirmation prompt')
+  .option('--skip-install', 'Compatibility flag (dependencies are installed manually)')
+  .option('-y, --yes', 'Skip all prompts; defaults: my-llm, nano, bpe, no plugins')
   .action(async (projectName: string | undefined, options) => {
     console.log(chalk.blue.bold('\n🚀 Welcome to create-llm!\n'));
 
@@ -185,7 +187,8 @@ program
         projectName,
         options.template as TemplateName,
         options.tokenizer,
-        options.skipInstall
+        options.skipInstall,
+        options.yes
       );
 
       if (!config) {
@@ -220,4 +223,7 @@ program
     }
   });
 
-program.parse();
+program.parseAsync().catch(error => {
+  console.error(error instanceof Error ? error.message : String(error));
+  process.exitCode = 1;
+});
