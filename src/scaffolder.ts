@@ -857,6 +857,7 @@ def main():
             dataset,
             batch_size=args.batch_size,
             shuffle=False,
+            drop_last=False,
             num_workers=0,
             pin_memory=(device == 'cuda'),
             max_length=max_length
