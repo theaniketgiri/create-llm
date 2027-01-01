@@ -7,6 +7,7 @@ on:
       - 'Dockerfile*'
       - 'docker-compose.yml'
       - 'src/**'
+      - 'templates/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/docker.yml'
@@ -16,6 +17,7 @@ on:
       - 'Dockerfile*'
       - 'docker-compose.yml'
       - 'src/**'
+      - 'templates/**'
       - 'package.json'
       - 'package-lock.json'
       - '.github/workflows/docker.yml'
@@ -171,10 +173,10 @@ jobs:
         sys.path.append('/workspace')
         
         try:
-            from training.trainer import LLMTrainer
-            print('✅ LLMTrainer imported successfully')
+            from training.trainer import Trainer
+            print('✅ Trainer imported successfully')
         except ImportError as e:
-            print(f'❌ LLMTrainer import failed: {e}')
+            print(f'❌ Trainer import failed: {e}')
             sys.exit(1)
         
         try:
@@ -185,10 +187,10 @@ jobs:
             sys.exit(1)
         
         try:
-            from data.dataset import TextDataset
-            print('✅ TextDataset imported successfully')
+            from data.dataset import LLMDataset
+            print('✅ LLMDataset imported successfully')
         except ImportError as e:
-            print(f'❌ TextDataset import failed: {e}')
+            print(f'❌ LLMDataset import failed: {e}')
             sys.exit(1)
         
         print('✅ All training modules imported successfully')
